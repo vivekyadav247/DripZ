@@ -1,0 +1,140 @@
+import React, { useState } from "react";
+
+// Dummy chat history data
+const dummyChats = [
+	{
+		id: 1,
+		query: "Black Gold Jacket",
+		date: "2025-08-25",
+		time: "10:15 AM",
+		messages: ["Show me jackets", "Black Gold Jacket"],
+	},
+	{
+		id: 2,
+		query: "Minimal Gold Dress",
+		date: "2025-08-25",
+		time: "10:18 AM",
+		messages: ["Show me dresses", "Minimal Gold Dress"],
+	},
+	{
+		id: 3,
+		query: "Runway Blazer",
+		date: "2025-08-25",
+		time: "10:22 AM",
+		messages: ["Show me blazers", "Runway Blazer"],
+	},
+];
+
+export default function History({ onSelectChat }) {
+	const [selectedChat, setSelectedChat] = useState(null);
+
+	return (
+		<div
+			style={{
+				minHeight: "100vh",
+				background:
+					"linear-gradient(135deg, #000, #232323 60%, #e9963a 100%)",
+				color: "#f6f6f7",
+				fontFamily:
+					"Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif",
+				display: "flex",
+				alignItems: "center",
+				justifyContent: "center",
+				position: "relative",
+			}}
+		>
+			{/* Only chat history box and logout button remain */}
+			<div
+				style={{
+					width: "100%",
+					maxWidth: "600px",
+					background: "rgba(255,255,255,.08)",
+					borderRadius: "24px",
+					boxShadow: "0 8px 28px rgba(0,0,0,.22)",
+					padding: "32px",
+					margin: "48px auto",
+					position: "relative",
+				}}
+			>
+				{dummyChats.map((chat, idx) => (
+					<div
+						key={chat.id}
+						style={{
+							marginBottom: "24px",
+							borderBottom: "1px solid #e9963a",
+							paddingBottom: "18px",
+						}}
+					>
+						<div
+							style={{
+								display: "flex",
+								justifyContent: "space-between",
+								alignItems: "center",
+								cursor: "pointer",
+							}}
+							onClick={() => setSelectedChat(chat)}
+						>
+							<div>
+								<span
+									style={{
+										fontWeight: 700,
+										color: "#e9963a",
+									}}
+								>
+									{chat.query}
+								</span>
+								<span
+									style={{
+										color: "#b9bac4",
+										marginLeft: "12px",
+									}}
+								>
+									{chat.date} {chat.time}
+								</span>
+							</div>
+						</div>
+						{selectedChat && selectedChat.id === chat.id && (
+							<div
+								style={{
+									marginTop: "18px",
+									background: "rgba(255,255,255,.13)",
+									borderRadius: "12px",
+									padding: "16px",
+								}}
+							>
+								<ul
+									style={{
+										color: "#fff",
+										fontSize: "1rem",
+										paddingLeft: "18px",
+									}}
+								>
+									{chat.messages.map((msg, msgIdx) => (
+										<li key={msgIdx}>{msg}</li>
+									))}
+								</ul>
+								{idx > 0 && (
+									<button
+										style={{
+											marginTop: "16px",
+											background: "#e9963a",
+											color: "#fff",
+											borderRadius: "12px",
+											padding: "6px 18px",
+											border: "none",
+											fontWeight: 700,
+											cursor: "pointer",
+										}}
+										onClick={() => setSelectedChat(dummyChats[idx - 1])}
+									>
+										Previous Chat
+									</button>
+								)}
+							</div>
+						)}
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}

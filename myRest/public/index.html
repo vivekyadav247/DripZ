@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card {
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: scale(1.05);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .card-content {
+            padding: 15px;
+        }
+        .card-content h2 {
+            font-size: 1.5em;
+            margin: 0.5em 0;
+            color: #333;
+        }
+        .card-content .price {
+            color: #2ecc71;
+            font-size: 1.2em;
+            margin: 0.5em 0;
+        }
+        .card-content .rating {
+            color: #f1c40f;
+            margin: 0.5em 0;
+        }
+        .card-content p {
+            color: #666;
+            font-size: 0.9em;
+            margin: 0.5em 0;
+        }
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+    <a href="https://www.geeksforgeeks.org/iterate-over-a-list-in-python/?ref=lbp">List Iteration Operation</a>
+    <a href="https://www.geeksforgeeks.org/python-ways-to-find-length-of-list/?ref=lbp">List Search Operation</a>
+    <a href="https://www.geeksforgeeks.org/how-to-remove-an-item-from-the-list-in-python/?ref=lbp">List Remove Operation</a>
+    <a href="https://www.geeksforgeeks.org/python-concatenate-two-lists-element-wise/?ref=lbp">List Concate Operation</a>
+    <a href="https://www.geeksforgeeks.org/python-sort-list-according-length-elements/?ref=lbp">List Sorting and comparison</a>
+    <a href="https://www.geeksforgeeks.org/python-list-slicing/?ref=lbp">List Comprehension</a>
+    <a href="https://www.geeksforgeeks.org/python-list-reverse/?ref=lbp">List Reverse Operation</a>
+    <a href="https://www.geeksforgeeks.org/nested-list-comprehensions-in-python/?ref=lbp">Nested Lists</a>
+    <a href="https://www.geeksforgeeks.org/python-flatten-list-to-individual-elements/?ref=lbp">List Flatten Opeation</a>
+    <a href=""></a>
+    <input type="text" id="query"/>
+    <button id="submit">Search</button>
+    <div id="products" ></div>
+    <script>
+        document.getElementById("submit").onclick=async ()=>{
+            const url_param = new URLSearchParams()
+            const query = document.getElementById('query').value;
+            url_param.set("q",query)
+
+            const data = await fetch("/recommendations?"+url_param.toString())
+            if(data.ok){
+                const products = await data.json()
+                if(products)
+                {
+                    products.map((value,key)=>{
+                        document.getElementById("products").innerHTML+=
+                        `
+                        <a href="${value.link}" class="card-link">
+                            <div class="card">
+                                <img src="${value?.imageLink}" alt="Product Image">
+                                <div class="card-content">
+                                    <h2>${value.title}</h2>
+                                    <div class="price">${value.price}</div>
+                                    <div class="rating">${value.rating}</div>
+                                    <p>${value.description}</p>
+                                </div>
+                            </div>
+                        </a>
+                        `
+                    })
+                }
+            }
+        }
+    </script>
+</body>
+</html>

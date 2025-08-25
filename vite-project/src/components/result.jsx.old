@@ -1,0 +1,361 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+// Import icons from react-icons
+import { FaHistory, FaUserEdit, FaFire, FaStar, FaSpinner } from "react-icons/fa";
+
+// Use this sample data as fallback if API fails
+const sampleProducts = [
+	{
+		id: 1,
+		name: "Black Gold Jacket",
+		price: "₹2999",
+		rating: 4.5,
+		likes: 120,
+		desc: "Urban Noir - Structured black with gold detail",
+		img: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=400&auto=format&fit=crop",
+		link: "#",
+	},
+	{
+		id: 2,
+		name: "Minimal Gold Dress",
+		price: "₹2499",
+		rating: 4.2,
+		likes: 98,
+		desc: "Minimal gold accessories",
+		img: "https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=400&auto=format&fit=crop",
+		link: "#",
+	},
+	{
+		id: 3,
+		name: "Runway Blazer",
+		price: "₹3499",
+		rating: 4.8,
+		likes: 150,
+		desc: "Runway-inspired blazers",
+		img: "https://images.unsplash.com/photo-1520975922018-7b68329f3661?q=80&w=400&auto=format&fit=crop",
+		link: "#",
+	},
+	{
+		id: 4,
+		name: "Classic White Shirt",
+		price: "₹1499",
+		rating: 4.1,
+		likes: 80,
+		desc: "Timeless white shirt for all occasions",
+		img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=400&auto=format&fit=crop",
+		link: "#",
+	},
+];
+
+const toggles = [
+	{ key: "history", color: "#e9963a", icon: <FaHistory /> },
+	{ key: "personalize", color: "#98b6ff", icon: <FaUserEdit /> },
+	{ key: "trending", color: "#ff3e9e", icon: <FaFire /> },
+	{ key: "newstyle", color: "#b9bac4", icon: <FaStar /> },
+];
+
+const Result = ({ query, recommendationData, loading, error }) => {
+	const [activeToggle, setActiveToggle] = useState(""); // toggle off by default
+	const [searchValue, setSearchValue] = useState("");
+	const [results, setResults] = useState([]);
+	const [recommendations, setRecommendations] = useState(null);
+	const navigate = useNavigate();
+	const { userId } = useParams();
+	
+	useEffect(() => {
+	  // Initialize search value from query
+	  if (query) {
+	    setSearchValue(query);
+	  }
+	  
+	  // Initialize results from API response
+	  if (recommendationData) {
+	    if (recommendationData.products && recommendationData.products.length > 0) {
+	      setResults(recommendationData.products);
+	    } else {
+	      setResults(sampleProducts); // Fallback to sample products
+	    }
+	    
+	    if (recommendationData.recommendations) {
+	      setRecommendations(recommendationData.recommendations);
+	    }
+	  }
+	}, [query, recommendationData]);
+	
+	const handleNewSearch = async () => {
+		if (!searchValue.trim()) return;
+		
+		try {
+			navigate(`/dripz/${userId}/result?query=${encodeURIComponent(searchValue)}`);
+		} catch (error) {
+			console.error("Search error:", error);
+		}
+	};
+
+	// Handle repeated search submissions
+	const handleSearchSubmit = (e) => {
+		e.preventDefault();
+		if (!searchValue.trim()) return;
+		fetchProducts()
+		setSearchValue("");
+	};
+
+	return (
+		<div
+			style={{
+				minHeight: "100vh",
+				display: "flex",
+				flexDirection: "row",
+				alignItems: "flex-start",
+				justifyContent: "center",
+				background:
+					"linear-gradient(135deg, #000, #232323 60%, #e9963a 100%)",
+				color: "#f6f6f7",
+				fontFamily:
+					"Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif",
+				position: "relative",
+			}}
+		>
+			{/* Sidebar for toggles, always open */}
+			<div
+				style={{
+					minWidth: "80px",
+					maxWidth: "80px",
+					background: "#232323",
+					borderRadius: "38px",
+					boxShadow: "0 8px 28px rgba(0,0,0,.18)",
+					padding: "48px 0 48px 0",
+					marginTop: "48px",
+					marginRight: "32px",
+					display: "flex",
+					flexDirection: "column",
+					gap: "32px",
+					alignItems: "center",
+					transition:
+						"all .3s cubic-bezier(.68,-0.55,.27,1.55)",
+					backdropFilter: "blur(16px)",
+					border: "1.5px solid #e0e0e0",
+					position: "relative",
+					overflow: "hidden",
+				}}
+			>
+				{toggles.map((t, idx) => (
+					<div
+						key={t.key}
+						onClick={() => {
+							if (t.key === "history") navigate(`/dripz/${userId}/chathistory`);
+							if (t.key === "personalize") navigate(`/dripz/${userId}/personalstyle`);
+						}}
+						style={{
+							background: activeToggle === t.key ? "#fff" : "#232323",
+							color: activeToggle === t.key ? "#232323" : "#e0e0e0",
+							borderRadius: "50%",
+							width: "54px",
+							height: "54px",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							fontSize: "2rem",
+							cursor: "pointer",
+							boxShadow: activeToggle === t.key ? "0 2px 12px #fff" : "none",
+							marginTop: idx === 0 ? "0" : "8px",
+							border: activeToggle === t.key ? "2px solid #e9963a" : "2px solid transparent",
+							transition: "all .2s",
+						}}
+						title={t.key.charAt(0).toUpperCase() + t.key.slice(1)}
+					>
+						{t.icon}
+					</div>
+				))}
+			</div>
+			{/* Main content area for product cards */}
+			<div
+				style={{
+					background: "rgba(255,255,255,.06)",
+					borderRadius: "38px",
+					boxShadow: "0 18px 50px rgba(0,0,0,.45)",
+					padding: "48px 48px 48px 48px",
+					maxWidth: "1100px",
+					width: "100%",
+					marginTop: "48px",
+					position: "relative",
+				}}
+			>
+				<h2
+					style={{
+						fontSize: "2.8rem",
+						fontWeight: "bold",
+						color: "#e9963a",
+						marginBottom: "24px",
+					}}
+				>
+					Products
+				</h2>
+				{/* Product cards */}
+				<div
+					style={{
+						display: "grid",
+						gridTemplateColumns: "repeat(3, minmax(260px, 1fr))",
+						gap: "40px",
+						marginBottom: "32px",
+					}}
+				>
+					{results.map((prod) => (
+						<div
+							key={prod.id}
+							style={{
+								background: "rgba(255,255,255,.13)",
+								borderRadius: "24px",
+								boxShadow: "0 8px 28px rgba(0,0,0,.22)",
+								overflow: "hidden",
+								textAlign: "left",
+								display: "flex",
+								flexDirection: "column",
+								justifyContent: "space-between",
+								transition: "box-shadow .2s",
+							}}
+						>
+							<img
+								src={prod.img}
+								alt={prod.name}
+								style={{
+									width: "100%",
+									height: "180px",
+									objectFit: "cover",
+								}}
+							/>
+							<div style={{ padding: "18px" }}>
+								<h3
+									style={{
+										color: "#e9963a",
+										fontWeight: 700,
+										fontSize: "1.2rem",
+										marginBottom: "8px",
+									}}
+								>
+									{prod.name}
+								</h3>
+								<p
+									style={{
+										color: "#b9bac4",
+										fontSize: "1rem",
+										marginBottom: "8px",
+									}}
+								>
+									{prod.desc}
+								</p>
+								<div
+									style={{
+										display: "flex",
+										alignItems: "center",
+										gap: "18px",
+										marginBottom: "8px",
+									}}
+								>
+									<span
+										style={{
+											color: "#fff",
+											fontWeight: 600,
+										}}
+									>
+										Price: {prod.price}
+									</span>
+									<span
+										style={{
+											color: "#ffe066",
+											fontWeight: 600,
+										}}
+									>
+										★ {prod.rating}
+									</span>
+									<span
+										style={{
+											color: "#e9963a",
+											fontWeight: 600,
+										}}
+									>
+										♥ {prod.likes}
+									</span>
+								</div>
+								<a
+									href={prod.link}
+									style={{
+										display: "inline-block",
+										marginTop: "8px",
+										padding: "8px 18px",
+										background: "#e9963a",
+										color: "#fff",
+										borderRadius: "18px",
+										fontWeight: 700,
+										textDecoration: "none",
+										fontSize: "1rem",
+									}}
+								>
+									Link ↗
+								</a>
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+			{/* Fixed search bar at bottom, solid styled */}
+			<div
+				style={{
+					position: "fixed",
+					left: "50%",
+					bottom: "32px",
+					transform: "translateX(-50%)",
+					background: "#232323",
+					borderRadius: "999px",
+					boxShadow: "0 8px 28px rgba(0,0,0,.25)",
+					padding: "14px 22px",
+					minWidth: "340px",
+					zIndex: 100,
+					display: "flex",
+					alignItems: "center",
+					gap: "10px",
+					border: "2px solid #e9963a",
+				}}
+			>
+				<form
+					style={{ width: "100%", display: "flex", gap: "10px" }}
+					onSubmit={handleSearchSubmit}
+				>
+					<input
+						type="text"
+						placeholder="Search fashion trends…"
+						value={searchValue}
+						onChange={(e) => setSearchValue(e.target.value)}
+						style={{
+							flex: 1,
+							border: 0,
+							outline: 0,
+							background: "transparent",
+							color: "#fff",
+							fontSize: "16px",
+						}}
+					/>
+					<button
+						type="submit"
+						style={{
+							width: "46px",
+							height: "46px",
+							borderRadius: "50%",
+							border: 0,
+							cursor: "pointer",
+							background:
+								"radial-gradient(120% 120% at 30% 20%, #fff, #e9963a 60%, #e9963a 100%)",
+							color: "#111",
+							fontWeight: 700,
+							fontSize: "1.2rem",
+						}}
+					>
+						→
+					</button>
+				</form>
+			</div>
+		</div>
+	);
+};
+
+export default Result;

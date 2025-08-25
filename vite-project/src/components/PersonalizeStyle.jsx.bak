@@ -1,0 +1,82 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+const bodyTypes = ["Slim", "Athletic", "Average", "Curvy", "Plus Size"];
+const skinColors = ["Fair", "Medium", "Olive", "Brown", "Dark"];
+const colorPreferences = ["Black", "White", "Blue", "Red", "Green", "Yellow", "Pink", "Gold", "Silver"];
+const shirtSizes = ["XS", "S", "M", "L", "XL", "XXL"];
+const waistSizes = ["28", "30", "32", "34", "36", "38", "40+"];
+const shoeSizes = ["5", "6", "7", "8", "9", "10", "11+"];
+
+export default function PersonalizeStyle() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    height: "",
+    bodyType: "",
+    skinColor: "",
+    shoeSize: "",
+    colorPreference: "",
+    waistSize: "",
+    shirtSize: ""
+  });
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleChange = e => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = e => {
+    e.preventDefault();
+    setSubmitted(true);
+    setTimeout(() => {
+      navigate("/fashion-landing");
+    }, 800);
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #000, #232323 60%, #e9963a 100%)" }}>
+      <form onSubmit={handleSubmit} style={{ background: "rgba(255,255,255,.08)", borderRadius: "24px", boxShadow: "0 8px 28px rgba(0,0,0,.22)", padding: "40px 32px", width: "100%", maxWidth: "480px", color: "#fff", fontFamily: "Poppins, system-ui" }}>
+        <h2 style={{ color: "#e9963a", fontWeight: 700, fontSize: "2rem", marginBottom: "24px", textAlign: "center" }}>Personalize Your Style</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <input name="height" type="text" placeholder={'Height (e.g. 5\'8" or 172cm)'} value={form.height} onChange={handleChange} required style={inputStyle} />
+          <select name="bodyType" value={form.bodyType} onChange={handleChange} required style={inputStyle}>
+            <option value="" disabled>Body Type</option>
+            {bodyTypes.map(bt => <option key={bt} value={bt}>{bt}</option>)}
+          </select>
+          <select name="skinColor" value={form.skinColor} onChange={handleChange} required style={inputStyle}>
+            <option value="" disabled>Skin Color</option>
+            {skinColors.map(sc => <option key={sc} value={sc}>{sc}</option>)}
+          </select>
+          <select name="shoeSize" value={form.shoeSize} onChange={handleChange} required style={inputStyle}>
+            <option value="" disabled>Shoe Size</option>
+            {shoeSizes.map(ss => <option key={ss} value={ss}>{ss}</option>)}
+          </select>
+          <select name="colorPreference" value={form.colorPreference} onChange={handleChange} required style={inputStyle}>
+            <option value="" disabled>Color Preference</option>
+            {colorPreferences.map(cp => <option key={cp} value={cp}>{cp}</option>)}
+          </select>
+          <select name="waistSize" value={form.waistSize} onChange={handleChange} required style={inputStyle}>
+            <option value="" disabled>Waist Size</option>
+            {waistSizes.map(ws => <option key={ws} value={ws}>{ws}</option>)}
+          </select>
+          <select name="shirtSize" value={form.shirtSize} onChange={handleChange} required style={inputStyle}>
+            <option value="" disabled>Shirt Size</option>
+            {shirtSizes.map(ss => <option key={ss} value={ss}>{ss}</option>)}
+          </select>
+          <button type="submit" style={{ background: "#e9963a", color: "#fff", borderRadius: "18px", padding: "10px 0", border: "none", fontWeight: 700, fontSize: "1.1rem", marginTop: "18px", cursor: "pointer" }}>Submit</button>
+        </div>
+        {submitted && <div style={{ color: "#e9963a", textAlign: "center", marginTop: "18px", fontWeight: 600 }}>Submitted! Redirecting…</div>}
+      </form>
+    </div>
+  );
+}
+
+const inputStyle = {
+  padding: "10px 14px",
+  borderRadius: "12px",
+  border: "1px solid #e9963a",
+  background: "rgba(0,0,0,.7)",
+  color: "#fff",
+  fontSize: "1rem",
+  outline: "none"
+};
